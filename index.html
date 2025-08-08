@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오늘의 타자 연습</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-4">
+  <!-- 교사용 입력 -->
+  <div id="teacher-area" class="mb-8 w-full max-w-xl">
+    <label class="block mb-2 font-bold">오늘 배운 문장 입력</label>
+    <textarea id="teacher-text" class="w-full p-2 border rounded" rows="2"></textarea>
+    <button onclick="setPracticeText()" class="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">문장 등록</button>
+  </div>
+
+  <!-- 학생용 연습 -->
+  <div id="student-area" class="hidden w-full max-w-xl">
+    <div class="mb-4 text-lg">
+      <span class="font-bold">연습 문장:</span>
+      <span id="practice-text" class="text-gray-700"></span>
+    </div>
+    <input id="typing-input" class="w-full p-2 border rounded mb-2" type="text" autocomplete="off" placeholder="문장을 똑같이 입력하세요" oninput="checkTyping()">
+    <div class="flex gap-4 text-sm mt-2">
+      <div>⏱️ <b>WPM</b>: <span id="wpm">0</span></div>
+      <div>✅ <b>정타</b>: <span id="correct">0</span></div>
+      <div>❌ <b>오타</b>: <span id="wrong">0</span></div>
+      <div>⚡ <b>정타율</b>: <span id="accuracy">100</span>%</div>
+    </div>
+    <button onclick="resetPractice()" class="mt-4 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">다시하기</button>
+  </div>
+
+  <script>
+    let practiceText = '';
+    let startTime = null;
+    let ended = false;
+
+    function setPracticeText() {
+      const input = document.getElementById('teacher-text').value.trim();
+      if (!input) return alert('문장을 입력하세요!');
+      practiceText = input;
+      document.getElementById('practice-text').innerText = practiceText;
+      document.getElementById('teacher-area').classList.add('hidden');
+      document.getElementById('student-area').classList.remove('hidden');
+      document.getElementById('typing-input').value = '';
+      document.getElementById('typing-input').focus();
+      resetStats();
+      ended = false;
+      startTime = null;
+    }
+
+    function checkTyping() {
+      if (ended) return;
+      const input = document.getElementById('typing-input').value;
+      if (input.length === 1 && !startTime) startTime = new Date();
+      let correct = 0, wrong = 0;
+      for (let i = 0; i < input.length; i++) {
+        if (practiceText[i] === input[i]) correct++;
+        else wrong++;
+      }
+      document.getElementById('correct').innerText = correct;
+      document.getElementById('wrong').innerText = wrong;
+      const accuracy = (correct / (correct + wrong || 1) * 100).toFixed(1);
+      document.getElementById('accuracy').innerText = accuracy;
+
+      // WPM 계산 (분당 타자 속도, 한글 1타 = 1글자, 영어는 5자 기준이나 여기서는 1글자당 1타로 계산)
+      if (startTime) {
+        const elapsed = (new Date() - startTime) / 1000 / 60; // 분 단위
+        const wpm = elapsed > 0 ? (correct / elapsed).toFixed(1) : 0;
+        document.getElementById('wpm').innerText = wpm;
+      }
+
+      // 완료 체크
+      if (input === practiceText) {
+        ended = true;
+        document.getElementById('typing-input').disabled = true;
+        alert('완료! 결과를 확인하세요.');
+      }
+    }
+
+    function resetPractice() {
+      document.getElementById('typing-input').value = '';
+      document.getElementById('typing-input').disabled = false;
+      document.getElementById('typing-input').focus();
+      resetStats();
+      ended = false;
+      startTime = null;
+    }
+
+    function resetStats() {
+      document.getElementById('wpm').innerText = '0';
+      document.getElementById('correct').innerText = '0';
+      document.getElementById('wrong').innerText = '0';
+      document.getElementById('accuracy').innerText = '100';
+    }
+  </script>
+</body>
+</html>
